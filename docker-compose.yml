@@ -1,0 +1,29 @@
+# Local stack: disposable Postgres + migrate job + app. Neon is used in the sandbox.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: synq
+      POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD:-local-only-change-me}
+      POSTGRES_DB: synq
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synq"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build: .
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      MIGRATIONS_DATABASE_URL: postgresql://synq:${LOCAL_PG_PASSWORD:-local-only-change-me}@db:5432/synq
+    depends_on:
+      db: {condition: service_healthy}
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://synq:${LOCAL_PG_PASSWORD:-local-only-change-me}@db:5432/synq
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}

@@ -1,0 +1,7 @@
+# Runtime: pinned to the exact versions the test suite was run with.
+fastapi==0.136.3
+starlette==1.10.0
+uvicorn==0.35.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+httpx==0.28.1

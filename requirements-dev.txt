@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-timeout==2.5.0
+# Optional: embedded Postgres so `pytest` works without Docker or TEST_DATABASE_URL.
+pgserver==0.1.4
