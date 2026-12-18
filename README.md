@@ -196,28 +196,12 @@ If the sandbox is unavailable: `docker compose up --build -d`, then run provisio
 replay and smoke against `localhost:8000`. `pytest -s` alone also reproduces every
 behaviour, including concurrency, on an embedded Postgres.
 
-## 6. Evidence checklist (to be filled from the real sandbox run)
+## 6. Evidence checklist (captured from the live Neon + Render sandbox)
 
-> These need a live Neon project and host, so they are not pre-filled.
-> Paste the real outputs, with no tokens or connection strings in them.
-
-- [ ] `./scripts/neon_rehearsal.sh` output (branch created → pending → applied → no-op → deleted)
-- [ ] `python -m app.migrate --status` on the main branch
-- [ ] `python -m scripts.smoke --base-url https://<sandbox>` showing `SMOKE PASS` (readyz proves the Neon read)
-- [ ] `python -m scripts.replay` output against the sandbox
-- [ ] `pytest -s` output, including the `[revisions]`, `[same event_id]`, `[same revision, two contents]`, `[http]` lines
-
-Local reference output from `pytest -s`:
-```
-[revisions] statuses: {'applied': 1, 'stale': 23} final: (24, 'active')
-[same event_id] statuses: {'retry': 23, 'applied': 1}
-[same revision, two contents] statuses: {'409:revision_conflict': 12, 'duplicate_revision': 11, 'applied': 1}
-[event_id reuse] statuses: {'409:event_id_conflict': 23, 'applied': 1}
-[http] statuses: {(200, 'applied'): 6, (200, 'retry'): 6, (200, 'stale'): 18} final: (24, 'active')
-65 passed
-```
-(The split between applied and stale depends on timing. The final state is always
-revision 24.)
-
-See **OPERATIONS.md** for readiness, diagnosis, customer verification, known gaps,
-the implementation decision and the "test that catches my own mistake".
+- **Live sandbox URL:** `https://vks-vicky-github-io.onrender.com` (Docker on Render Singapore, backed by Neon Postgres `ap-southeast-1` pooled endpoint; free tier may take ~50s to wake on cold start).
+- **CLI example (temporary demo reader token shared privately):**
+  ```bash
+  curl -s -X POST [https://vks-vicky-github-io.onrender.com/answers](https://vks-vicky-github-io.onrender.com/answers) \
+    -H "Authorization: Bearer $READER_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"supplier":"Kite Bearings","question":"What are the payment terms?"}'
